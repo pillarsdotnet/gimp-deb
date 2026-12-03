@@ -106,7 +106,7 @@ refresh, not a rewrite.
 ## Installing
 
 The registry is already an apt source on the fleet, added by the `sources`
-role in `kubuntu_bootstrap_ansible`. On a host that has it:
+role in `bobbalisa_public`. On a host that has it:
 
 ```sh
 sudo apt update && sudo apt install gimp
