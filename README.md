@@ -146,8 +146,9 @@ report HTTP 401 and the script will exit non-zero, after the debs are built.
 
 `.forgejo/workflows/registry.yml` builds both series in parallel on the
 `homelab` runner, on every push to `main`, every Monday at 07:00 UTC, and on
-demand. It needs the user-level Actions secret `REGISTRY_TOKEN`
-(`write:package`), which this repository inherits.
+demand. It needs no secret: the job sets `enable-openid-connect`, so the
+forge mints a short-lived id token for that run and an authorized
+integration answers it with `write:package`.
 
 The containers run with `--shm-size=1g`: gimp's test suite forks a full GIMP
 under `xvfb`, and Docker's default 64 MB of `/dev/shm` is not enough for it.
