@@ -119,7 +119,7 @@ container of the target series, with a token that can write packages:
 
 ```sh
 docker run --rm -it --shm-size=1g \
-  --add-host forgejo.bobbalisa.org:10.0.0.2 \
+  --add-host forgejo.bobbalisa.org:"$FORGE_LAN_IP" \
   -v "$PWD:/src:ro" -w /src \
   -e REGISTRY_TOKEN=... ubuntu:26.10 \
   sh -c 'apt-get update -qq &&
@@ -129,11 +129,13 @@ docker run --rm -it --shm-size=1g \
          .forgejo/registry-upload stonking 26.10'
 ```
 
+Set `FORGE_LAN_IP` to the address the forge answers on inside the LAN.
 The `--add-host` is needed when building on a LAN host: the host itself
-resolves `forgejo.bobbalisa.org` to `10.0.0.2`, but a container asks public
+resolves `forgejo.bobbalisa.org` to its LAN address, but a container asks
+public
 DNS and gets the external address, which does not come back through NAT. The
 script fails early and says so rather than building first and discovering the
-problem at upload time. The CI runner is on `homelab` and does not need it.
+problem at upload time. The CI runner is on that LAN and does not need it.
 
 Mounting the checkout read-only is deliberate — the build happens entirely in
 a temporary directory, and the changelog entry is written there, so nothing
@@ -145,7 +147,7 @@ report HTTP 401 and the script will exit non-zero, after the debs are built.
 ## CI
 
 `.forgejo/workflows/registry.yml` builds both series in parallel on the
-`homelab` runner, on every push to `main`, every Monday at 07:00 UTC, and on
+LAN runner, on every push to `main`, every Monday at 07:00 UTC, and on
 demand. It needs no secret: the job sets `enable-openid-connect`, so the
 forge mints a short-lived id token for that run and an authorized
 integration answers it with `write:package`.
